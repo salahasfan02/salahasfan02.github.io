@@ -93,6 +93,62 @@
     })();
   }
 
+  // Merged contribution calendar. Uses the contributions-data branch, which the
+  // daily workflow writes when it is set up, or else the copy in assets.
+  function getJson(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function showContributions(data) {
+    var DAY = 86400000, start = Date.parse(data.start + "T00:00:00Z");
+    var grid = document.getElementById("contribGrid"), months = document.getElementById("contribMonths");
+    var note = document.getElementById("contribNote"), scroll = document.getElementById("contribScroll");
+    var fmt = function (t) {
+      return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    };
+    var active = data.counts.filter(Boolean).sort(function (a, b) { return a - b; });
+    var cut = [0.25, 0.5, 0.75].map(function (q) { return active[Math.floor(q * active.length)]; });
+    var offset = new Date(start).getUTCDay();
+    var summary = "Active on " + active.length + " days. Updated " + fmt(Date.parse(data.updated + "T00:00:00Z")) + ".";
+    var labels = [], lastMonth = -1;
+
+    data.counts.forEach(function (n, i) {
+      var cell = document.createElement("i"), date = new Date(start + i * DAY);
+      if (i === 0) cell.style.gridRowStart = offset + 1;
+      if (n) cell.dataset.l = 1 + cut.filter(function (c) { return n >= c; }).length;
+      cell.dataset.t = (n || "No") + (n === 1 ? " contribution" : " contributions") + " on " + fmt(date);
+      grid.appendChild(cell);
+      var col = Math.floor((i + offset) / 7) + 1;
+      if (date.getUTCMonth() !== lastMonth) {
+        lastMonth = date.getUTCMonth();
+        labels.push({ col: col, text: date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }) });
+      }
+    });
+    labels.forEach(function (l, i) {
+      if (labels[i + 1] && labels[i + 1].col - l.col < 3) return;
+      var s = document.createElement("span");
+      s.textContent = l.text; s.style.gridColumn = l.col;
+      months.appendChild(s);
+    });
+
+    var weeks = Math.ceil((data.counts.length + offset) / 7);
+    scroll.style.setProperty("--weeks", weeks);
+    document.getElementById("contribTotal").textContent = data.total.toLocaleString("en-GB");
+    grid.setAttribute("aria-label", data.total.toLocaleString("en-GB") + " contributions in the last year. " + summary);
+    note.textContent = summary;
+    grid.addEventListener("mouseover", function (e) { if (e.target.dataset.t) note.textContent = e.target.dataset.t; });
+    grid.addEventListener("click", function (e) { if (e.target.dataset.t) note.textContent = e.target.dataset.t; });
+    grid.addEventListener("mouseleave", function () { note.textContent = summary; });
+    document.getElementById("contributions").hidden = false;
+    scroll.scrollLeft = scroll.scrollWidth;
+  }
+  getJson("https://raw.githubusercontent.com/salahasfan02/salahasfan02.github.io/contributions-data/contributions.json")
+    .catch(function () { return getJson("assets/contributions.json"); })
+    .then(showContributions)
+    .catch(function () { /* the section stays hidden */ });
+
   // Reveal-on-scroll
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
