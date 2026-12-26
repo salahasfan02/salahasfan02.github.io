@@ -169,6 +169,20 @@ h1.name .outline .char-unit { color: transparent; -webkit-text-stroke: 1.5px var
 /* ---------- section shell ---------- */
 section { padding: 88px 0; border-bottom: 1px solid var(--line); }
 
+/* ---------- company ---------- */
+.text-link { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.text-link:hover { color: var(--accent); }
+.company-card {
+  display: grid; grid-template-columns: 1fr 1.4fr; gap: 50px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 44px;
+}
+.company h2 { margin: 18px 0 28px; line-height: 0; }
+.company h2 img { width: min(230px, 100%); height: auto; }
+.company .btn { display: inline-block; }
+.company p { color: var(--ink-dim); margin: 0; max-width: 56ch; }
+.company .company-lead { color: var(--ink); font-size: clamp(1.15rem, 2.2vw, 1.45rem); font-weight: 600; line-height: 1.4; margin-bottom: 14px; }
+@media (max-width: 800px) { .company-card { grid-template-columns: 1fr; gap: 30px; padding: 28px 22px; } }
+
 /* ---------- about ---------- */
 .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; align-items: start; }
 @media (max-width: 800px) { .about-grid { grid-template-columns: 1fr; } }
